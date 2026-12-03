@@ -53,37 +53,25 @@
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-sm) var(--space-md);
   margin: var(--space-md) 0;
+  padding: var(--space-md) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .stat {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  background: var(--color-bg);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-md);
-  transition: box-shadow var(--transition), transform var(--transition);
-}
-
-.stat:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.stat-icon {
-  font-size: 1.3rem;
-  margin-bottom: var(--space-xs);
 }
 
 .stat-num {
   font-size: 2.2rem;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-heading);
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
@@ -107,8 +95,8 @@
 
 .dash-panel {
   background: var(--color-bg);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   padding: var(--space-md);
   margin-bottom: var(--space-md);
 }
@@ -117,6 +105,11 @@
   margin: 0 0 var(--space-sm) 0;
   font-size: 1.1rem;
   color: var(--color-heading);
+}
+
+.dash-panel form {
+  display: flex;
+  flex-direction: column;
 }
 
 .dash-panel .form-label:first-of-type {
@@ -167,17 +160,24 @@ textarea.form-input {
 .dash-delete {
   flex-shrink: 0;
   background: none;
-  border: 1px solid #c0392b;
-  color: #c0392b;
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
   border-radius: var(--radius-sm);
   padding: 0.3rem 0.7rem;
   font-family: inherit;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: background-color var(--transition), color var(--transition);
 }
 
 .dash-delete:hover {
-  background-color: #c0392b;
-  color: #ffffff;
+  background-color: #fdecea;
+}
+
+.dash-error {
+  color: var(--color-danger);
+  padding: var(--space-sm) 0;
+}
+
+.dash-error .nav-btn {
+  margin-left: var(--space-xs);
 }

@@ -64,7 +64,7 @@ function renderReply(reply, postId) {
         <div class="reply-meta">
           <strong>${escapeHtml(reply.author.name)}</strong>
           <time datetime="${escapeHtml(reply.createdAt)}">${formatDate(reply.createdAt)}</time>
-          ${canDelete ? `<button class="reply-delete" type="button" data-delete-reply="${escapeHtml(reply.id)}" data-post-id="${escapeHtml(postId)}">Delete</button>` : ''}
+          ${canDelete ? `<button class="reply-delete" type="button" data-hold data-delete-reply="${escapeHtml(reply.id)}" data-post-id="${escapeHtml(postId)}" aria-label="Hold to delete this reply">Hold to delete</button>` : ''}
         </div>
         <p>${escapeHtml(reply.content)}</p>
       </div>
@@ -101,7 +101,7 @@ function renderPost(post) {
       <div class="post-footer">
         <span>${post.replies.length} ${post.replies.length === 1 ? 'reply' : 'replies'}</span>
         <div class="post-actions">
-          ${canDeletePost ? `<button class="delete-button" type="button" data-delete-post="${escapeHtml(post.id)}">Delete post</button>` : ''}
+          ${canDeletePost ? `<button class="delete-button" type="button" data-hold data-delete-post="${escapeHtml(post.id)}" aria-label="Hold to delete this post and its replies">Hold to delete post</button>` : ''}
           <button class="text-button reply-toggle" type="button" aria-expanded="${repliesOpen}">${repliesOpen ? 'Hide replies' : 'View replies'}</button>
         </div>
       </div>
@@ -123,9 +123,11 @@ function renderPosts() {
   if (!visiblePosts.length) {
     elements.container.innerHTML = `
       <div class="empty-state">
-        <span>💬</span>
         <h2>No discussions found</h2>
-        <p>Try another search or category, or create the first post.</p>
+        <p>${state.search || state.category !== 'All'
+    ? 'Nothing matches this search or topic.'
+    : 'No one has posted yet.'}</p>
+        ${state.search || state.category !== 'All' ? '<button class="nav-btn" type="button" data-clear-filters>Clear search and topic</button>' : ''}
       </div>`;
     return;
   }
@@ -136,17 +138,18 @@ function renderPosts() {
 async function loadPosts() {
   try {
     const response = await fetch('/api/forum/posts');
-    if (!response.ok) throw new Error('Unable to load discussions.');
+    if (!response.ok) throw new Error('Could not load discussions.');
     state.posts = await response.json();
     renderPosts();
   } catch (error) {
-    elements.container.innerHTML = `<div class="error-state">${escapeHtml(error.message)}</div>`;
+    if (error instanceof TypeError) error = new Error('Could not reach the server.');
+    elements.container.innerHTML = `<div class="error-state" role="alert"><p>${escapeHtml(error.message)}</p><button class="nav-btn" type="button" data-retry>Try again</button></div>`;
   }
 }
 
 function setFormVisibility(isVisible) {
   elements.form.classList.toggle('hidden', !isVisible);
-  elements.showFormButton.textContent = isVisible ? 'Cancel' : 'Create New Post';
+  elements.showFormButton.textContent = isVisible ? 'Cancel' : 'Create new post';
   if (isVisible) elements.titleInput.focus();
 }
 
@@ -194,6 +197,10 @@ async function updateMediaPreview() {
 
 async function submitPost(event) {
   event.preventDefault();
+  await withBusy(elements.form.querySelector('[type="submit"]'), 'Publishing…', () => publishPost());
+}
+
+async function publishPost() {
   if (!state.user) {
     showAuthNotice('Log in before creating a post.');
     window.location.assign('/login.html');
@@ -228,6 +235,7 @@ async function submitPost(event) {
     state.search = '';
     elements.searchInput.value = '';
     updateCategoryButtons();
+    writeUrl();
     renderPosts();
     showAuthNotice('Your post was published.');
   } catch (error) {
@@ -236,7 +244,6 @@ async function submitPost(event) {
 }
 
 async function deletePost(postId) {
-  if (!confirm('Delete this post and all of its replies?')) return;
   try {
     const response = await fetch(`/api/forum/posts/${postId}`, { method: 'DELETE' });
     if (!response.ok) {
@@ -252,7 +259,6 @@ async function deletePost(postId) {
 }
 
 async function deleteReply(postId, replyId) {
-  if (!confirm('Delete this reply?')) return;
   try {
     const response = await fetch(`/api/forum/posts/${postId}/replies/${replyId}`, { method: 'DELETE' });
     if (!response.ok) {
@@ -272,7 +278,10 @@ async function submitReply(event) {
   event.preventDefault();
   const form = event.target.closest('[data-reply-form]');
   if (!form || !state.user) return;
+  await withBusy(form.querySelector('[type="submit"]'), 'Posting…', () => sendReply(form));
+}
 
+async function sendReply(form) {
   const postId = form.dataset.replyForm;
   const textarea = form.elements.content;
   const content = textarea.value.trim();
@@ -298,6 +307,36 @@ async function submitReply(event) {
   }
 }
 
+// Search, topic and sort live in the URL (?q=&topic=&sort=) so a refresh or
+// the Back button brings the same view back.
+function readUrl() {
+  const params = new URLSearchParams(location.search);
+  state.search = params.get('q') || '';
+  const topic = params.get('topic');
+  if (elements.categoryButtons.some((button) => button.dataset.category === topic)) state.category = topic;
+  if (['newest', 'popular'].includes(params.get('sort'))) state.sort = params.get('sort');
+}
+
+function writeUrl() {
+  const params = new URLSearchParams();
+  if (state.search.trim()) params.set('q', state.search.trim());
+  if (state.category !== 'All') params.set('topic', state.category);
+  if (state.sort !== 'newest') params.set('sort', state.sort);
+  const query = params.toString();
+  history.replaceState(null, '', location.pathname + (query ? `?${query}` : ''));
+}
+
+function syncControls() {
+  elements.searchInput.value = state.search;
+  elements.sortInput.value = state.sort;
+  updateCategoryButtons();
+}
+
+function composerIsDirty() {
+  return !elements.form.classList.contains('hidden')
+    && Boolean(elements.titleInput.value.trim() || elements.contentInput.value.trim() || elements.mediaInput.files.length);
+}
+
 function updateCategoryButtons() {
   elements.categoryButtons.forEach((button) => {
     button.classList.toggle('active', button.dataset.category === state.category);
@@ -319,9 +358,19 @@ function bindEvents() {
       return;
     }
 
+    if (event.target.closest('[data-retry]')) return loadPosts();
+    if (event.target.closest('[data-clear-filters]')) {
+      state.search = '';
+      state.category = 'All';
+      elements.searchInput.value = '';
+      syncControls();
+      writeUrl();
+      renderPosts();
+    }
+  });
+  elements.container.addEventListener('hold-confirm', (event) => {
     const postButton = event.target.closest('[data-delete-post]');
     if (postButton) return deletePost(postButton.dataset.deletePost);
-
     const replyButton = event.target.closest('[data-delete-reply]');
     if (replyButton) return deleteReply(replyButton.dataset.postId, replyButton.dataset.deleteReply);
   });
@@ -329,23 +378,31 @@ function bindEvents() {
   elements.mediaInput.addEventListener('change', updateMediaPreview);
   elements.searchInput.addEventListener('input', (event) => {
     state.search = event.target.value;
+    writeUrl();
     renderPosts();
   });
   elements.sortInput.addEventListener('change', (event) => {
     state.sort = event.target.value;
+    writeUrl();
     renderPosts();
   });
   elements.categoryButtons.forEach((button) => {
     button.addEventListener('click', () => {
       state.category = button.dataset.category;
       updateCategoryButtons();
+      writeUrl();
       renderPosts();
     });
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (composerIsDirty()) event.preventDefault();
   });
 }
 
 async function initialize() {
   bindEvents();
+  readUrl();
+  syncControls();
   try {
     const response = await fetch('/api/me');
     state.user = response.ok ? await response.json() : null;

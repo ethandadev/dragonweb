@@ -3,7 +3,22 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dragon Web | Login</title>
+    <title>Dragon Web | Log in</title>
+    <meta name="description" content="Log in to your Dragon Web account." />
+    <link rel="canonical" href="https://dragonweb.ethandadev.com/login.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dragon Web" />
+    <meta property="og:title" content="Dragon Web | Log in" />
+    <meta property="og:description" content="Log in to your Dragon Web account." />
+    <meta property="og:url" content="https://dragonweb.ethandadev.com/login.html" />
+    <meta property="og:image" content="https://dragonweb.ethandadev.com/assets/images/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The HKIS dragon beside the words Dragon Web" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Dragon Web | Log in" />
+    <meta name="twitter:description" content="Log in to your Dragon Web account." />
+    <meta name="twitter:image" content="https://dragonweb.ethandadev.com/assets/images/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
@@ -12,41 +27,42 @@
 </head>
 <body>
     <nav class="navbar">
-        <a href="index.html" class="navbar-logo"><img src="/assets/images/dragonweb_icon.png" alt="Dragon Web Home"></a>
+        <a href="index.html" class="navbar-logo"><img src="/assets/images/dragonweb_icon.png" alt="Dragon Web home" width="32" height="32"></a>
         <a href="announcements.html">Announcements</a>
         <a href="forums.html">Forums</a>
-        <a href="studentstuff.html">Student Stuff</a>
+        <a href="studentstuff.html">Student stuff</a>
         <div class="navbar-auth">
             <div id="user-profile" class="profile-container hidden">
                 <span id="avatar-img" class="avatar"></span>
                 <span id="user-greeting"></span>
             </div>
 
-            <a id="login-link" href="login.html" class="nav-btn">Login / Sign Up</a>
-            <button id="logout-btn" class="nav-btn hidden" onclick="logout()">Logout</button>
+            <a id="login-link" href="login.html" class="nav-btn">Log in / sign up</a>
+            <button id="logout-btn" class="nav-btn hidden" type="button" onclick="logout()">Log out</button>
         </div>
     </nav>
 
     <section class="auth-section">
-        <form class="auth-card" id="login-form">
+        <form class="auth-card" id="login-form" data-validate novalidate>
             <h1 class="title auth-title">Welcome back</h1>
             <p class="subtitle">Log in to your Dragon Web account.</p>
 
-            <p class="form-error hidden" id="error-message"></p>
+            <p class="form-error hidden" id="error-message" role="alert"></p>
 
             <label class="form-label" for="email">Email</label>
-            <input class="form-input" type="email" id="email" name="email" required autocomplete="email">
+            <input class="form-input" type="email" id="email" name="email" required autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
 
             <label class="form-label" for="password">Password</label>
             <input class="form-input" type="password" id="password" name="password" required autocomplete="current-password">
 
-            <button class="cta-button auth-submit" type="submit">Log In</button>
+            <button class="cta-button auth-submit" id="login-submit" type="submit">Log in</button>
 
             <p class="auth-switch">Don't have an account yet? <a href="signup.html">Sign up</a></p>
         </form>
     </section>
 
     <script src="/assets/js/auth.js" defer></script>
+    <script src="/assets/js/ui.js" defer></script>
     <script src="/assets/js/login.js" defer></script>
 </body>
 </html>

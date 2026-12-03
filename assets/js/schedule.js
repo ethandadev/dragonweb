@@ -3,7 +3,9 @@
 // are skipped.
 
 // A known date and its cycle day; every other date is counted from here.
-const ANCHOR = { date: '2026-10-13', day: 8 };
+// Confirmed against the school's Grade 7 schedule: Mon 30 Nov 2026 is Day 1.
+// Dates before this depend on NO_SCHOOL being complete.
+const ANCHOR = { date: '2026-11-30', day: 1 };
 
 const SCHOOL_YEAR = { first: '2026-08-13', last: '2027-06-16' };
 
@@ -20,12 +22,7 @@ const NO_SCHOOL = [
   ['2027-06-09', '2027-06-09'], // Tuen Ng Festival
 ];
 
-const CLUB_DAYS = { 2: 'Tuesday Club', 4: 'Thursday Club' };
-const OFFICE_HOUR_DAYS = [1, 3, 5];
-
-const AFTER_SCHOOL = (date) => ['After School', '15:00', '16:00', OFFICE_HOUR_DAYS.includes(date.getDay())
-  ? 'Office hours · Extended clubs · Activities'
-  : 'Extended clubs · Activities'];
+const AFTER_SCHOOL = ['After school', '15:00', '16:00', 'Extended clubs · Activities'];
 
 // --- Grade 7/8: four 70-minute periods ---
 
@@ -41,23 +38,23 @@ const G78_CYCLE = {
   8: ['Core D', 'Core C', 'Elective 4', 'Elective 3'],
 };
 
-function grade78(date, day) {
+function grade78(day) {
   const blocks = G78_CYCLE[day];
   return [
-    [CLUB_DAYS[date.getDay()] || 'Pastoral Care Group', '7:50', '8:25'],
+    ['Pastoral Care Group', '7:50', '8:25'],
     ['Passing Time', '8:25', '8:30'],
     [blocks[0], '8:30', '9:40', 'Period 1'],
     ['Break', '9:40', '9:55'],
     ['Passing Time', '9:55', '10:00'],
     [blocks[1], '10:00', '11:10', 'Period 2'],
     ['Passing Time', '11:10', '11:15'],
-    ['Academic Team & WIN Time', '11:15', '11:45'],
+    ['Academic Team Time', '11:15', '11:45'],
     ['Lunch', '11:45', '12:25'],
     ['Passing Time', '12:25', '12:30'],
     [blocks[2], '12:30', '13:40', 'Period 3'],
     ['Passing Time', '13:40', '13:50'],
     [blocks[3], '13:50', '15:00', 'Period 4'],
-    AFTER_SCHOOL(date),
+    AFTER_SCHOOL,
   ];
 }
 
@@ -66,7 +63,7 @@ function grade78(date, day) {
 // Days where the electives are in the morning; on the rest they're after lunch.
 const G6_MORNING_ELECTIVES = [1, 3, 6, 8];
 
-function grade6(date, day) {
+function grade6(day) {
   const track = day % 2 ? 'A' : 'B'; // Elective 2 & 3 alternate A/B rotations
   const morning = G6_MORNING_ELECTIVES.includes(day)
     ? [
@@ -98,9 +95,9 @@ function grade6(date, day) {
     ];
 
   return [
-    ['Pastoral Care Group Check In', '7:50', '7:55'],
+    ['Pastoral Care Group check-in', '7:50', '7:55'],
     ['Passing Time', '7:55', '8:00'],
-    [CLUB_DAYS[date.getDay()] || 'Pastoral Care Group', '8:00', '8:25'],
+    ['Pastoral Care Group', '8:00', '8:25'],
     ['Passing Time', '8:25', '8:30'],
     ...morning,
     ['Passing Time', '11:10', '11:15'],
@@ -108,7 +105,7 @@ function grade6(date, day) {
     ['Lunch', '11:45', '12:25'],
     ['Passing Time', '12:25', '12:30'],
     ...afternoon,
-    AFTER_SCHOOL(date),
+    AFTER_SCHOOL,
   ];
 }
 
@@ -231,6 +228,38 @@ function saveClassesLocally(classes) {
   }
 }
 
+// --- URL state: ?date=2026-12-03&grade=78 so refresh and Back keep the view ---
+
+let urlGrade = false; // the link chose the grade, so the account grade must not override it
+
+function readUrl() {
+  const params = new URLSearchParams(location.search);
+  const date = params.get('date');
+  state.viewing = /^\d{4}-\d{2}-\d{2}$/.test(date || '') && isSchoolDay(fromKey(date))
+    ? fromKey(date)
+    : defaultDay();
+  const grade = params.get('grade');
+  if (GRADES[grade]) {
+    state.grade = grade;
+    urlGrade = true;
+  }
+}
+
+function writeUrl() {
+  const params = new URLSearchParams();
+  if (toKey(state.viewing) !== toKey(defaultDay())) params.set('date', toKey(state.viewing));
+  if (urlGrade) params.set('grade', state.grade);
+  const query = params.toString();
+  const next = location.pathname + (query ? `?${query}` : '');
+  if (next !== location.pathname + location.search) history.pushState(null, '', next);
+}
+
+function showDay(date) {
+  state.viewing = date;
+  writeUrl();
+  render();
+}
+
 // --- Rendering ---
 
 function render() {
@@ -261,7 +290,7 @@ function render() {
   document.getElementById('today-day').classList.toggle('hidden', toKey(state.viewing) === toKey(defaultDay()));
 
   const list = document.getElementById('schedule-list');
-  list.replaceChildren(...grade.schedule(state.viewing, day).map(([name, start, end, detail]) => {
+  list.replaceChildren(...grade.schedule(day).map(([name, start, end, detail]) => {
     const item = document.createElement('li');
     if (name === 'Passing Time') item.classList.add('passing');
     if (name === 'Break' || name === 'Lunch') item.classList.add('break');
@@ -319,6 +348,13 @@ function renderClassEditor() {
   }).flat());
 }
 
+// True when the class editor holds text that has not been saved.
+function classesAreDirty() {
+  if (!state.editing) return false;
+  return Array.from(document.querySelectorAll('#classes-fields input'))
+    .some((input) => input.value.trim() !== (state.classes[input.name] || ''));
+}
+
 function openClassEditor() {
   state.editing = true;
   delete document.getElementById('classes-fields').dataset.grade;
@@ -334,6 +370,10 @@ function closeClassEditor() {
 
 async function saveClasses(event) {
   event.preventDefault();
+  await withBusy(document.getElementById('save-classes'), 'Saving…', () => saveClassesNow());
+}
+
+async function saveClassesNow() {
   const error = document.getElementById('classes-error');
   error.classList.add('hidden');
 
@@ -366,7 +406,9 @@ async function saveClasses(event) {
 
 async function setGrade(grade) {
   state.grade = grade;
+  urlGrade = true;
   saveGrade(grade);
+  writeUrl();
   render();
 
   // Logged-in students keep their grade on their account.
@@ -386,16 +428,20 @@ async function setGrade(grade) {
 
 async function initSchedule() {
   document.getElementById('prev-day').addEventListener('click', () => {
-    state.viewing = nearestSchoolDay(addDays(state.viewing, -1), -1) || state.viewing;
-    render();
+    showDay(nearestSchoolDay(addDays(state.viewing, -1), -1) || state.viewing);
   });
   document.getElementById('next-day').addEventListener('click', () => {
-    state.viewing = nearestSchoolDay(addDays(state.viewing, 1), 1) || state.viewing;
+    showDay(nearestSchoolDay(addDays(state.viewing, 1), 1) || state.viewing);
+  });
+  document.getElementById('today-day').addEventListener('click', () => showDay(defaultDay()));
+  window.addEventListener('popstate', () => {
+    const before = state.grade;
+    readUrl();
+    if (!urlGrade) state.grade = before;
     render();
   });
-  document.getElementById('today-day').addEventListener('click', () => {
-    state.viewing = defaultDay();
-    render();
+  window.addEventListener('beforeunload', (event) => {
+    if (classesAreDirty()) event.preventDefault();
   });
   document.querySelectorAll('[data-grade]').forEach((button) => {
     button.addEventListener('click', () => setGrade(button.dataset.grade));
@@ -406,6 +452,7 @@ async function initSchedule() {
 
   const saved = loadSavedGrade();
   if (GRADES[saved]) state.grade = saved;
+  readUrl();
   state.classes = loadSavedClasses();
   render();
 
@@ -413,7 +460,7 @@ async function initSchedule() {
     const res = await fetch('/api/me');
     if (res.ok) {
       state.user = await res.json();
-      if (state.user.grade) state.grade = state.user.grade === 6 ? '6' : '78';
+      if (state.user.grade && !urlGrade) state.grade = state.user.grade === 6 ? '6' : '78';
       const local = state.classes;
       state.classes = state.user.classes || {};
       render();
