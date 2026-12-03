@@ -24,13 +24,11 @@
   color: var(--color-accent);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .composer {
   background: var(--color-bg);
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-md);
   box-shadow: var(--shadow-sm);
@@ -71,7 +69,7 @@
 .reply-form textarea {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #d8d8d8;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: #ffffff;
   color: var(--color-text);
@@ -83,10 +81,10 @@
 .file-input {
   width: 100%;
   padding: 0.6rem;
-  border: 1px dashed #c4b5fd;
+  border: 1px dashed var(--color-accent);
   border-radius: var(--radius-sm);
-  background: #faf5ff;
-  color: #4338ca;
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
   font: inherit;
   font-size: 0.85rem;
 }
@@ -121,7 +119,7 @@
 .sort-control .form-input:focus,
 .reply-form textarea:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  box-shadow: 0 0 0 3px rgba(11, 92, 143, 0.2);
   outline: none;
 }
 
@@ -161,7 +159,7 @@
 }
 
 .category-filter {
-  border: 1px solid #d8d8d8;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   padding: 0.5rem 0.85rem;
   background: #ffffff;
@@ -170,6 +168,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
 }
 
 .category-filter:hover,
@@ -198,8 +197,8 @@
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
-  background: #ede9fe;
-  color: #4338ca;
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
   font-size: 0.9rem;
 }
 
@@ -209,18 +208,10 @@
 }
 
 .forum-card {
-  overflow: hidden;
   background: var(--color-bg);
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-md);
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--transition), box-shadow var(--transition);
-}
-
-.forum-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
 }
 
 .post-header,
@@ -247,7 +238,7 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #ede9fe;
+  background: var(--color-accent-tint);
   color: var(--color-accent);
   font-weight: 700;
 }
@@ -273,8 +264,8 @@
 .category-pill {
   border-radius: 999px;
   padding: 0.35rem 0.65rem;
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -308,7 +299,7 @@
   gap: 1rem;
   margin-top: 1.25rem;
   padding-top: 0.8rem;
-  border-top: 1px solid #eeeeee;
+  border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: 0.8rem;
 }
@@ -320,26 +311,28 @@
 }
 
 .delete-button {
-  border: 0;
-  padding: 0;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.6rem;
   background: transparent;
-  color: #b3261e;
+  color: var(--color-danger);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
-.delete-button:hover {
-  text-decoration: underline;
+.delete-button:hover,
+.reply-delete:hover {
+  background: #fdecea;
 }
 
 .reply-delete {
   margin-left: auto;
-  padding: 0.25rem 0.4rem;
-  border: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-danger);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: #b3261e;
+  color: var(--color-danger);
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
@@ -359,7 +352,7 @@
 .replies {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid #eeeeee;
+  border-top: 1px solid var(--color-border);
 }
 
 .replies-list {
@@ -422,14 +415,10 @@
 .empty-state,
 .error-state {
   padding: 3rem 1rem;
-  border: 1px dashed #d8d8d8;
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   text-align: center;
-}
-
-.empty-state span {
-  font-size: 2rem;
 }
 
 .empty-state h2 {
@@ -440,6 +429,10 @@
 .empty-state p {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.error-state .nav-btn {
+  margin-top: var(--space-sm);
 }
 
 @media (max-width: 700px) {

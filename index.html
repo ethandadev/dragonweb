@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dragon Web</title>
+    <meta name="description" content="A place for all HKIS students to connect online." />
+    <link rel="canonical" href="https://dragonweb.ethandadev.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dragon Web" />
+    <meta property="og:title" content="Dragon Web" />
+    <meta property="og:description" content="A place for all HKIS students to connect online." />
+    <meta property="og:url" content="https://dragonweb.ethandadev.com/" />
+    <meta property="og:image" content="https://dragonweb.ethandadev.com/assets/images/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The HKIS dragon beside the words Dragon Web" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Dragon Web" />
+    <meta name="twitter:description" content="A place for all HKIS students to connect online." />
+    <meta name="twitter:image" content="https://dragonweb.ethandadev.com/assets/images/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
@@ -12,45 +27,44 @@
 </head>
 <body>
     <nav class="navbar navbar-scroll" id="navbar">
-        <a href="index.html" class="navbar-logo"><img src="/assets/images/dragonweb_icon.png" alt="Dragon Web Home"></a>
+        <a href="index.html" class="navbar-logo"><img src="/assets/images/dragonweb_icon.png" alt="Dragon Web home" width="32" height="32"></a>
         <a href="announcements.html">Announcements</a>
         <a href="forums.html">Forums</a>
-        <a href="studentstuff.html">Student Stuff</a>
+        <a href="studentstuff.html">Student stuff</a>
         <div class="navbar-auth">
             <div id="user-profile" class="profile-container hidden">
                 <span id="avatar-img" class="avatar"></span>
                 <span id="user-greeting"></span>
             </div>
 
-            <a id="login-link" href="login.html" class="nav-btn">Login / Sign Up</a>
-            <button id="logout-btn" class="nav-btn hidden" onclick="logout()">Logout</button>
+            <a id="login-link" href="login.html" class="nav-btn">Log in / sign up</a>
+            <button id="logout-btn" class="nav-btn hidden" type="button" onclick="logout()">Log out</button>
         </div>
     </nav>
     <section class="hero">
         <div class="hero-content">
-            <img class="hero-logo" src="/assets/images/HKIS-Dragon-Body-Landscape-Blue.png" alt="HKIS Dragon">
+            <img class="hero-logo" src="/assets/images/HKIS-Dragon-Body-Landscape-Blue.png" alt="The HKIS dragon" width="360" height="233">
             <h1>Dragon Web</h1>
             <p>A place for all HKIS students to connect online.</p>
-            <a class="cta-button" href="#target-section1">Get Started</a>
+            <a class="cta-button" href="#target-section1">Get started</a>
         </div>
     </section>
 
     <section>
-        <h2 class="title">The Dragon Web is a place for HKIS students to connect.</h2>
-        <p class="subtitle">This website is <strong>100%</strong> student-run!</p>
-        <h3 class="sub-subtitle">Find a place to get started below!</h3>
+        <h2 class="title">Where to start</h2>
+        <p class="subtitle">Dragon Web is run entirely by students.</p>
         <div class="card-grid" id="target-section1">
             <a href="announcements.html" class="card">
                 <h3>Announcements</h3>
-                <p>The latest school news and updates</p>
+                <p>News and updates from Dragon Web</p>
             </a>
             <a href="forums.html" class="card">
                 <h3>Forums</h3>
-                <p>A place where students can share their work</p>
+                <p>Post, reply and share your work</p>
             </a>
             <a href="studentstuff.html" class="card">
-                <h3>Student Stuff</h3>
-                <p>Daily schedules and school info.</p>
+                <h3>Student stuff</h3>
+                <p>Daily bell schedules for Grade 6 and Grade 7/8</p>
             </a>
         </div>
     </section>
@@ -58,9 +72,10 @@
     <section class="about">
         <h2 class="title">What is Dragon Web?</h2>
         <p class="subtitle">
-            Dragon Web is built entirely by HKIS students, for HKIS students.
-            Whether you want to connect with others, share your creations,
-            catch up on announcements, or play some fun educational games, this is the place.
+            Dragon Web is built by HKIS students, for HKIS students. Read
+            announcements, post in the forums, and check which day of the
+            cycle it is. Log in and the schedule shows your own grade and
+            class names.
         </p>
     </section>
 

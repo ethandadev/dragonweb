@@ -11,7 +11,7 @@ function renderAnnouncement(a) {
   author.textContent = a.author;
   const date = document.createElement('span');
   date.className = 'announcement-date';
-  date.textContent = new Date(a.createdAt).toLocaleDateString();
+  date.textContent = new Date(a.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   profile.append(avatar, author, date);
 
   const title = document.createElement('p');
@@ -27,18 +27,25 @@ function renderAnnouncement(a) {
 
 async function loadAnnouncements() {
   const container = document.getElementById('announcementscards');
-  const empty = document.getElementById('announcements-empty');
+  const status = document.getElementById('announcements-empty');
+  status.replaceChildren('Loading announcements…');
   try {
     const res = await fetch('/api/announcements');
+    if (!res.ok) throw new Error('bad status');
     const list = await res.json();
     if (!list.length) {
-      empty.textContent = 'No announcements yet.';
+      status.textContent = 'No announcements yet. New ones will show up here when they are posted.';
       return;
     }
-    empty.remove();
+    status.remove();
     list.forEach((a) => container.appendChild(renderAnnouncement(a)));
   } catch (err) {
-    empty.textContent = 'Could not load announcements.';
+    const retry = document.createElement('button');
+    retry.className = 'cta-button';
+    retry.type = 'button';
+    retry.textContent = 'Try again';
+    retry.addEventListener('click', loadAnnouncements);
+    status.replaceChildren('Could not load announcements.', document.createElement('br'), retry);
   }
 }
 

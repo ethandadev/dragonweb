@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dragon Web | Announcements</title>
+    <meta name="description" content="News and updates from Dragon Web." />
+    <link rel="canonical" href="https://dragonweb.ethandadev.com/announcements.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dragon Web" />
+    <meta property="og:title" content="Dragon Web | Announcements" />
+    <meta property="og:description" content="News and updates from Dragon Web." />
+    <meta property="og:url" content="https://dragonweb.ethandadev.com/announcements.html" />
+    <meta property="og:image" content="https://dragonweb.ethandadev.com/assets/images/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The HKIS dragon beside the words Dragon Web" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Dragon Web | Announcements" />
+    <meta name="twitter:description" content="News and updates from Dragon Web." />
+    <meta name="twitter:image" content="https://dragonweb.ethandadev.com/assets/images/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
@@ -13,18 +28,18 @@
 </head>
 <body>
     <nav class="navbar">
-        <a href="index.html" class="navbar-logo"><img src="/assets/images/dragonweb_icon.png" alt="Dragon Web Home"></a>
-        <a href="announcements.html">Announcements</a>
+        <a href="index.html" class="navbar-logo"><img src="/assets/images/dragonweb_icon.png" alt="Dragon Web home" width="32" height="32"></a>
+        <a href="announcements.html" aria-current="page">Announcements</a>
         <a href="forums.html">Forums</a>
-        <a href="studentstuff.html">Student Stuff</a>
+        <a href="studentstuff.html">Student stuff</a>
         <div class="navbar-auth">
             <div id="user-profile" class="profile-container hidden">
                 <span id="avatar-img" class="avatar"></span>
                 <span id="user-greeting"></span>
             </div>
 
-            <a id="login-link" href="login.html" class="nav-btn">Login / Sign Up</a>
-            <button id="logout-btn" class="nav-btn hidden" onclick="logout()">Logout</button>
+            <a id="login-link" href="login.html" class="nav-btn">Log in / sign up</a>
+            <button id="logout-btn" class="nav-btn hidden" type="button" onclick="logout()">Log out</button>
         </div>
     </nav>
 
@@ -38,7 +53,7 @@
     </main>
 
     <div class="page-back">
-        <a class="nav-btn" href="index.html">Go Back Home</a>
+        <a class="nav-btn" href="index.html">Back to home</a>
     </div>
 
     <script src="/assets/js/auth.js" defer></script>
