@@ -58,7 +58,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 85vh;
+  min-height: min(70vh, 36rem);
   padding: var(--space-lg) var(--space-sm);
   background-color: var(--color-surface);
 }
@@ -100,6 +100,28 @@ section {
   text-align: center;
   max-width: 40rem;
   margin: 5rem auto var(--space-xs) auto;
+}
+
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: var(--space-sm);
+  z-index: 20;
+  padding: 0.75rem 1rem;
+  background: #ffffff;
+  color: var(--color-brand);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus {
+  top: var(--space-sm);
+}
+
+/* The first heading in a section sits at the section's own padding, not below it too */
+section > .title:first-child {
+  margin-top: 0;
 }
 
 .subtitle {
@@ -194,6 +216,12 @@ section {
   text-underline-offset: 0.35em;
 }
 
+.navbar a:not(.nav-btn):not(.navbar-logo) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* touch target */
+}
+
 .navbar a:not(.nav-btn):hover {
   text-decoration: underline;
 }
@@ -210,6 +238,7 @@ section {
 .navbar-logo {
   display: flex;
   align-items: center;
+  padding: 6px;
 }
 
 .navbar-logo img {
@@ -308,9 +337,16 @@ section {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
+  min-width: 0;
   color: #ffffff;
   font-weight: 700;
   font-size: 0.9rem;
+}
+
+#user-greeting {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .navbar .avatar {
@@ -578,5 +614,40 @@ time,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* Phones: logo and account on the first row, the three page links on the second */
+@media (max-width: 40rem) {
+  :root {
+    --nav-height: 6rem;
+  }
+
+  .navbar {
+    justify-content: flex-start;
+    gap: 0 var(--space-sm);
+    padding-inline: var(--space-sm);
+  }
+
+  .navbar-logo {
+    order: 0;
+  }
+
+  .navbar-auth {
+    order: 1;
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+  }
+
+  .navbar::after {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .navbar > a:not(.navbar-logo) {
+    order: 2;
   }
 }

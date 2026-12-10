@@ -24,11 +24,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <link rel="stylesheet" href="/assets/css/studentstuff.css" />
-    <link rel="icon" href="/assets/images/dragonweb_icon.png">
+    <link rel="icon" href="/assets/images/dragonweb_icon-128.png">
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
     <nav class="navbar">
-        <a href="index.html" class="navbar-logo"><img src="/assets/images/dragonweb_icon.png" alt="Dragon Web home" width="32" height="32"></a>
+        <a href="index.html" class="navbar-logo"><img src="/assets/images/dragonweb_icon-128.png" alt="Dragon Web home" width="32" height="32"></a>
         <a href="announcements.html">Announcements</a>
         <a href="forums.html">Forums</a>
         <a href="studentstuff.html" aria-current="page">Student stuff</a>
@@ -43,7 +44,7 @@
         </div>
     </nav>
 
-    <main class="schedule-page">
+    <main class="schedule-page" id="main">
         <h1 class="title">Student stuff</h1>
         <p class="subtitle" id="schedule-subtitle">Daily schedule</p>
 
@@ -79,11 +80,11 @@
                 </div>
             </form>
         </section>
-    </main>
 
-    <div class="page-back">
-        <a class="nav-btn" href="index.html">Back to home</a>
-    </div>
+        <div class="page-back">
+            <a class="nav-btn" href="index.html">Back to home</a>
+        </div>
+    </main>
 
     <script src="/assets/js/auth.js" defer></script>
     <script src="/assets/js/ui.js" defer></script>
